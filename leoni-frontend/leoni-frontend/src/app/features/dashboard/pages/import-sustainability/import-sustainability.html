@@ -1,0 +1,150 @@
+<div class="import-page">
+  <div class="import-card">
+    <div class="import-header">
+      <div>
+        <h2>Import Sustainability Files</h2>
+        <p>
+          Upload and validate sustainability Excel files: ARRIBA, Supplier Evaluation, COC,
+          Cooperation.
+        </p>
+      </div>
+
+      <span class="type-badge">MAX 6 FILES</span>
+    </div>
+
+    <div class="import-meta">
+      <div class="meta-field">
+        <label>Year</label>
+        <input type="number" [value]="year" disabled />
+      </div>
+
+      <div class="meta-field">
+        <label>Period Label</label>
+        <input type="text" [value]="periodLabel" disabled />
+      </div>
+    </div>
+
+    <div
+      class="upload-zone"
+      *ngIf="viewState === 'idle' || viewState === 'uploading'"
+      [class.uploading]="loading"
+      [class.drag-over]="isDragOver"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="upload-hero" *ngIf="!loading">
+        <div class="upload-icon-wrap">
+          <span class="upload-icon">🌿</span>
+        </div>
+
+        <h3>{{ isDragOver ? 'Drop your files here' : 'Drag & drop your sustainability files' }}</h3>
+        <p class="upload-subtitle">Or choose files manually. Accepted formats: .xls, .xlsx</p>
+      </div>
+
+      <div class="upload-hero loading-state" *ngIf="loading">
+        <div class="upload-loader">
+          <div class="spinner"></div>
+        </div>
+
+        <h3>Import in progress...</h3>
+        <p class="upload-subtitle">{{ progressText }}</p>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>{{ progressLabel }}</span>
+            <strong>{{ progressValue }}%</strong>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-real" [style.width.%]="progressValue"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-picker-row">
+        <input
+          id="sustainabilityFiles"
+          type="file"
+          accept=".xls,.xlsx"
+          multiple
+          (change)="onFileSelected($event)"
+          [disabled]="loading"
+        />
+
+        <label for="sustainabilityFiles" class="file-picker-btn" [class.disabled]="loading">
+          Choose files
+        </label>
+      </div>
+
+      <div class="files-list" *ngIf="files.length > 0">
+        <div class="file-row" *ngFor="let item of files; let i = index">
+          <div class="file-info">
+            <span class="file-icon">📄</span>
+            <div>
+              <strong>{{ item.name }}</strong>
+              <small [class.warning]="item.status === 'unknown'">
+                {{ item.status === 'unknown' ? 'Type not detected' : 'Detected automatically' }}
+              </small>
+            </div>
+          </div>
+
+          <select
+            class="type-select"
+            [(ngModel)]="item.type"
+            (ngModelChange)="onTypeChange(item)"
+            [disabled]="loading"
+          >
+            <option value="">Select type</option>
+            <option *ngFor="let type of fileTypes" [value]="type">{{ type }}</option>
+          </select>
+
+          <button class="remove-btn" type="button" (click)="removeFile(i)" [disabled]="loading">
+            ×
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card success-card" *ngIf="viewState === 'success'">
+      <div class="result-icon success-icon" [class.animate]="showSuccessAnimation">
+        <svg viewBox="0 0 52 52" class="check-svg" aria-hidden="true">
+          <circle class="check-circle" cx="26" cy="26" r="24"></circle>
+          <path class="check-path" d="M14 27l8 8 16-18"></path>
+        </svg>
+      </div>
+
+      <div class="result-content">
+        <h3>Import completed successfully</h3>
+        <p>{{ successMsg }}</p>
+
+        <div class="auto-reset-note">Resetting automatically in 10 seconds...</div>
+
+        <button class="primary-btn alt-btn" (click)="startNewImport()">Import another files</button>
+      </div>
+    </div>
+
+    <div class="result-card error-card" *ngIf="viewState === 'error'">
+      <div class="result-icon error-icon">!</div>
+
+      <div class="result-content">
+        <h3>Import failed</h3>
+        <p>{{ errorMsg }}</p>
+
+        <button class="secondary-btn alt-btn" (click)="startNewImport()">Try again</button>
+      </div>
+    </div>
+
+    <div class="import-actions" *ngIf="viewState !== 'success'">
+      <button
+        class="primary-btn"
+        (click)="uploadFiles()"
+        [disabled]="loading || files.length === 0 || hasUnknownFiles || !year || !periodLabel"
+      >
+        {{ loading ? 'Uploading...' : 'Upload Files' }}
+      </button>
+
+      <button class="secondary-btn" (click)="cancelUpload()" [disabled]="loading">Cancel</button>
+    </div>
+  </div>
+</div>

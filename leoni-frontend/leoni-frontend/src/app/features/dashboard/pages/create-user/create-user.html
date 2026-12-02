@@ -1,0 +1,82 @@
+<div class="create-user-page">
+  <div class="form-card">
+    <div class="card-header">
+      <div>
+        <h2>Create User</h2>
+        <p>Add a new user and assign a role</p>
+      </div>
+    </div>
+
+    <form #f="ngForm" (ngSubmit)="onSubmit(f)" class="form-body">
+      <div class="form-row single-column">
+        <div class="form-group">
+          <label>Email</label>
+
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="formData.email"
+            #emailModel="ngModel"
+            required
+            pattern=".*@leoni\.com"
+            placeholder="user@leoni.com"
+          />
+
+          <div class="field-error" *ngIf="emailModel.invalid && emailModel.touched">
+            <span *ngIf="emailModel.errors?.['required']">Email is required</span>
+            <span *ngIf="emailModel.errors?.['pattern']">Email must end with @leoni.com</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Role</label>
+
+          <select name="role" [(ngModel)]="formData.role" required>
+            <option value="ADMIN">ADMIN</option>
+            <option value="METALS_USER">METALS_USER</option>
+            <option value="SUSTAINABILITY_USER">SUSTAINABILITY_USER</option>
+            <option value="MULTISOURCING_USER">MULTISOURCING_USER</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Temporary Password</label>
+
+          <div class="password-box">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="tempPassword"
+              [(ngModel)]="formData.tempPassword"
+              #tempPasswordModel="ngModel"
+              required
+              minlength="6"
+              placeholder="Min 6 characters"
+            />
+
+            <button type="button" (click)="showPassword = !showPassword">👁</button>
+          </div>
+
+          <div class="field-error" *ngIf="tempPasswordModel.invalid && tempPasswordModel.touched">
+            <span *ngIf="tempPasswordModel.errors?.['required']">Password is required</span>
+            <span *ngIf="tempPasswordModel.errors?.['minlength']">
+              Password must be at least 6 characters
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" *ngIf="successMsg">✅ {{ successMsg }}</div>
+      <div class="toast error" *ngIf="errorMsg">❌ {{ errorMsg }}</div>
+
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" (click)="goBack()">Back</button>
+
+        <button class="btn-primary" type="submit" [disabled]="loading || f.invalid">
+          {{ loading ? 'Creating...' : 'Create User' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,191 @@
+<section class="parts-page">
+  <section class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Parts</span>
+        <span class="stat-icon">📦</span>
+      </div>
+      <div class="stat-value">{{ totalParts }}</div>
+      <div class="stat-subtitle">All imported parts in database</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Imported In Page</span>
+        <span class="stat-icon">✅</span>
+      </div>
+      <div class="stat-value">{{ importedParts }}</div>
+      <div class="stat-subtitle">Imported parts in current page</div>
+    </div>
+
+    <div class="stat-card yellow">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Suppliers</span>
+        <span class="stat-icon">🏭</span>
+      </div>
+      <div class="stat-value">{{ totalSuppliers }}</div>
+      <div class="stat-subtitle">Suppliers in database</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Regions</span>
+        <span class="stat-icon">🌍</span>
+      </div>
+      <div class="stat-value">{{ totalRegions }}</div>
+      <div class="stat-subtitle">Regions in database</div>
+    </div>
+  </section>
+
+  <section class="parts-table-card">
+    <div class="table-header">
+      <div>
+        <h2>Parts Excel View</h2>
+      </div>
+
+      <button class="export-btn" type="button" (click)="exportCurrentPageToCsv()">
+        Export Excel
+      </button>
+    </div>
+
+    <div class="filters-row">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search by system, part number, Leoni P-number, supplier, MDM..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch()"
+        />
+      </div>
+
+      <select [(ngModel)]="selectedPlant" (change)="onSearch()">
+        <option value="">All Plants</option>
+        <option *ngFor="let plant of plants" [value]="plant">{{ plant }}</option>
+      </select>
+
+      <select [(ngModel)]="selectedFileType" (change)="onSearch()">
+        <option value="">All File Types</option>
+        <option *ngFor="let type of fileTypeOptions" [value]="type">{{ type }}</option>
+      </select>
+
+      <button class="reset-btn" type="button" (click)="resetFilters()">Reset</button>
+    </div>
+
+    <div class="filters-row second-row">
+      <select [(ngModel)]="selectedRegion" (change)="onLocalFilterChange()">
+        <option value="">All Regions</option>
+        <option *ngFor="let region of regions" [value]="region">{{ region }}</option>
+      </select>
+
+      <select [(ngModel)]="selectedAccount" (change)="onLocalFilterChange()">
+        <option value="">All Accounts</option>
+        <option *ngFor="let account of accounts" [value]="account">{{ account }}</option>
+      </select>
+
+      <select [(ngModel)]="selectedSupplierName" (change)="onLocalFilterChange()">
+        <option value="">All Supplier Names</option>
+        <option *ngFor="let supplierName of supplierNames" [value]="supplierName">
+          {{ supplierName }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="selectedCategory" (change)="onLocalFilterChange()">
+        <option value="">All Categories</option>
+        <option *ngFor="let category of categories" [value]="category">
+          {{ category }}
+        </option>
+      </select>
+    </div>
+
+    <div *ngIf="loading" class="table-message">Loading parts...</div>
+    <div *ngIf="error" class="table-message error">{{ error }}</div>
+
+    <div class="table-wrapper" #tableWrapper *ngIf="!loading && !error">
+      <table class="parts-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>System</th>
+            <th>Part Number</th>
+            <th>Leoni P-Number</th>
+            <th>Name</th>
+            <th>Plant</th>
+            <th>Region</th>
+            <th>Supplier PN</th>
+            <th>Material Group</th>
+            <th>Quantity</th>
+            <th>MDM-Number</th>
+            <th>Category</th>
+            <th>Supplier Number</th>
+            <th>Supplier Name</th>
+            <th>Mother Company</th>
+            <th>Account</th>
+            <th>File Type</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let part of parts; let i = index">
+            <td>{{ getDisplayRowNumber(i) }}</td>
+            <td>{{ part.systemName || '-' }}</td>
+            <td>{{ part.partNumber || '-' }}</td>
+            <td>{{ part.leoniPNumber || '-' }}</td>
+            <td>{{ part.partName || '-' }}</td>
+            <td>{{ part.plant || '-' }}</td>
+            <td>{{ part.region || '-' }}</td>
+            <td>{{ part.supplierPn || '-' }}</td>
+            <td>{{ part.materialGroup || '-' }}</td>
+            <td>{{ formatQuantity(part.quantity) }}</td>
+            <td>{{ part.mdmNumber || '-' }}</td>
+            <td>{{ part.category || '-' }}</td>
+            <td>{{ part.supplierNumber || '-' }}</td>
+            <td>{{ part.supplierName || '-' }}</td>
+            <td>{{ part.motherCompany || '-' }}</td>
+            <td>{{ part.account && part.account !== 'UNKNOWN' ? part.account : '-' }}</td>
+            <td>{{ part.fileType || '-' }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  active: (part.status || '').toUpperCase() === 'IMPORTED',
+                  pending: (part.status || '').toUpperCase() === 'PENDING',
+                  archived: (part.status || '').toUpperCase() === 'ARCHIVED',
+                }"
+              >
+                {{ part.status || '-' }}
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="parts.length === 0">
+            <td colspan="18" class="empty-state">No parts found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar" *ngIf="!loading && !error">
+      <div class="page-left">
+        <label for="pageSizeBottom">Rows per page</label>
+        <select id="pageSizeBottom" [value]="pageSize" (change)="onPageSizeChange($event)">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+      </div>
+
+      <div class="page-center">Page {{ currentPage + 1 }} / {{ totalPages || 1 }}</div>
+
+      <div class="page-right">
+        <button class="page-btn" (click)="previousPage()" [disabled]="currentPage === 0">
+          Previous
+        </button>
+        <button class="page-btn" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</section>

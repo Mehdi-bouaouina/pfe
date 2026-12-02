@@ -1,0 +1,245 @@
+<section class="metals-page">
+  <section class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Metals</span>
+        <span class="stat-icon">⚙</span>
+      </div>
+      <div class="stat-value">{{ overview.totalMetals }}</div>
+      <div class="stat-subtitle">Available metal types</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Weight</span>
+        <span class="stat-icon">⚖️</span>
+      </div>
+      <div class="stat-value small-stat-value">
+        {{ formatWeightKg(overview.totalSapWeight) }}
+      </div>
+      <div class="stat-subtitle">Total imported weight in kg</div>
+    </div>
+
+    <div class="stat-card yellow">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Accounts</span>
+        <span class="stat-icon">🏢</span>
+      </div>
+      <div class="stat-value">{{ overview.totalAccounts }}</div>
+      <div class="stat-subtitle">Linked customer accounts</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-card-top">
+        <span class="stat-title">Top Metal by Weight</span>
+        <span class="stat-icon">👑</span>
+      </div>
+      <div class="stat-value">{{ topMetalByWeight || '-' }}</div>
+      <div class="stat-subtitle">Highest contributing metal</div>
+    </div>
+  </section>
+
+  <section class="metals-card">
+    <div class="error-box" *ngIf="error">{{ error }}</div>
+
+    <div class="loading-box" *ngIf="cardsLoading && metals.length === 0">
+      Loading metals cards...
+    </div>
+
+    <div class="metals-list" *ngIf="!cardsLoading && !error">
+      <div
+        class="metal-item"
+        *ngFor="let metal of metals; trackBy: trackByMetal"
+        (click)="openMetalDetails(metal.metalName)"
+      >
+        <div class="metal-main">
+          <div class="metal-image-wrap">
+            <img
+              [src]="metal.image"
+              [alt]="metal.metalName"
+              class="metal-image"
+              (error)="onImageError($event)"
+            />
+          </div>
+
+          <div class="metal-info">
+            <div class="metal-title-row">
+              <h4>{{ metal.metalName }}</h4>
+
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'status-active': metal.status === 'Active',
+                  'status-limited': metal.status === 'Limited',
+                  'status-low': metal.status === 'Low',
+                }"
+              >
+                {{ metal.status }}
+              </span>
+            </div>
+
+            <p>Open detailed charts and analytics</p>
+
+            <div class="metal-metrics">
+              <div class="metal-badge soft-blue">
+                <span class="label">Weight</span>
+                <strong>{{ metal.sapCount }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metal-arrow">→</div>
+      </div>
+
+      <div class="empty-state" *ngIf="metals.length === 0">
+        <h4>No metals found</h4>
+        <p>No metals data available.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="metals-table-card">
+    <div class="table-header">
+      <div>
+        <h2>Metals Excel View</h2>
+      </div>
+
+      <button type="button" class="apply-filter-btn export-top-btn" (click)="exportCsv()">
+        Export Excel
+      </button>
+    </div>
+
+    <div class="table-filters">
+      <select [(ngModel)]="selectedMetal" (change)="applyTableFilters()">
+        <option value="">All Metals</option>
+        <option *ngFor="let metal of metalFilterOptions" [value]="metal">{{ metal }}</option>
+      </select>
+
+      <textarea
+        class="part-number-list-input"
+        [(ngModel)]="partNumberListText"
+        placeholder="Paste list: P00127024, P00105850, P00122234..."
+      ></textarea>
+
+      <select [(ngModel)]="selectedRegion" (change)="applyTableFilters()">
+        <option value="">All Regions</option>
+        <option *ngFor="let region of regionFilterOptions" [value]="region">{{ region }}</option>
+      </select>
+
+      <select [(ngModel)]="selectedMotherCompany" (change)="applyTableFilters()">
+        <option value="">All Mother Companies</option>
+        <option *ngFor="let company of motherCompanyFilterOptions" [value]="company">
+          {{ company }}
+        </option>
+      </select>
+      <select [(ngModel)]="selectedFileType" (change)="applyTableFilters()">
+        <option value="">All File Types</option>
+        <option value="COMMERCIAL">SAP</option>
+        <option value="TECHNICAL">IMDS</option>
+      </select>
+
+      <button type="button" class="apply-filter-btn" (click)="applyTableFilters()">Apply</button>
+      <button type="button" class="reset-filter-btn" (click)="resetTableFilters()">Reset</button>
+    </div>
+
+    <div class="error-box" *ngIf="error">{{ error }}</div>
+    <div class="loading-box" *ngIf="rowsLoading">Loading table...</div>
+
+    <div class="table-wrapper" *ngIf="!rowsLoading && !error">
+      <table class="metals-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Metal</th>
+            <th>Weight</th>
+            <th>Percentage</th>
+            <th>System</th>
+            <th>Part Number</th>
+            <th>Leoni P-Number</th>
+            <th>Name</th>
+            <th>Plant</th>
+            <th>Region</th>
+            <th>Quantity</th>
+            <th>MDM-Number</th>
+            <th>Category</th>
+            <th>Supplier Number</th>
+            <th>Supplier Name</th>
+            <th>Mother Company</th>
+            <th>Account</th>
+            <th>File Type</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of metalRows; let i = index">
+            <td>{{ getDisplayRowNumber(i) }}</td>
+            <td>{{ row.metalName || '-' }}</td>
+            <td>
+              {{
+                row.fileType === 'COMMERCIAL'
+                  ? ((row.accountWeight || row.weight || 0) * 100 | number: '1.0-2') + '%'
+                  : formatWeight(row.accountWeight || row.weight || 0)
+              }}
+            </td>
+            <td>{{ formatPercentage(row.percentage) }}</td>
+            <td>{{ row.systemName || '-' }}</td>
+            <td>{{ row.partNumber || '-' }}</td>
+            <td>{{ row.leoniPNumber || '-' }}</td>
+            <td>{{ row.partName || '-' }}</td>
+            <td>{{ row.plant || '-' }}</td>
+            <td>{{ row.region || '-' }}</td>
+            <td>{{ row.quantity || '-' }}</td>
+            <td>{{ row.mdmNumber || '-' }}</td>
+            <td>{{ row.category || '-' }}</td>
+            <td>{{ row.supplierNumber || '-' }}</td>
+            <td>{{ row.supplierName || '-' }}</td>
+            <td>{{ row.motherCompany || '-' }}</td>
+            <td>{{ row.account && row.account !== 'UNKNOWN' ? row.account : '-' }}</td>
+            <td>{{ row.fileType || '-' }}</td>
+            <td>{{ row.status || '-' }}</td>
+          </tr>
+
+          <tr *ngIf="metalRows.length === 0">
+            <td colspan="19" class="empty-cell">No metal rows found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar bottom-pagination" *ngIf="!rowsLoading && !error">
+      <div class="page-left">
+        <label>Rows per page</label>
+        <select [value]="pageSize" (change)="onPageSizeChange($event)">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+      </div>
+
+      <div class="page-center">Page {{ currentPage + 1 }}</div>
+
+      <div class="page-right">
+        <button
+          class="page-btn"
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 0"
+        >
+          Previous
+        </button>
+
+        <button
+          class="page-btn"
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages - 1"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</section>

@@ -1,0 +1,146 @@
+<div class="dashboard-shell">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-block">
+          <div class="brand-text">LEONI</div>
+          <div class="brand-app">LEOpurchasing</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+        >
+          <span class="nav-icon">◔</span>
+          <span>Dashboard</span>
+        </a>
+
+        <div *ngIf="canSeeMetals" class="nav-group">
+          <a
+            routerLink="/dashboard/metals"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+          >
+            <span class="nav-icon">⚙</span>
+            <span>LEO_Metals</span>
+          </a>
+
+          <div class="sub-menu">
+            <a routerLink="/dashboard/metals/imds" routerLinkActive="active" class="sub-link">
+              IMDS Data
+            </a>
+
+            <a routerLink="/dashboard/metals/sap" routerLinkActive="active" class="sub-link">
+              SAP Data
+            </a>
+
+            <a routerLink="/dashboard/comparison" routerLinkActive="active" class="sub-link">
+              Comparison Table
+            </a>
+          </div>
+        </div>
+
+        <a
+          *ngIf="canSeeParts"
+          routerLink="/dashboard/parts"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <span class="nav-icon">🧩</span>
+          <span>LEO_Parts</span>
+        </a>
+
+        <a
+          *ngIf="canSeeMultisourcing"
+          routerLink="/dashboard/multisourcing"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <span class="nav-icon">🔗</span>
+          <span>LEO_Multisourcing</span>
+        </a>
+
+        <a
+          *ngIf="canSeeSustainability"
+          routerLink="/dashboard/sustainability"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <span class="nav-icon">🌿</span>
+          <span>LEO_Sustainability</span>
+        </a>
+
+        <a
+          *ngIf="isAdmin"
+          routerLink="/dashboard/create-user"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <span class="nav-icon">👤+</span>
+          <span>Create User</span>
+        </a>
+
+        <a
+          *ngIf="isAdmin"
+          routerLink="/dashboard/import-excel/file"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <span class="nav-icon">📄</span>
+          <span>Import Metals Excel</span>
+        </a>
+        <a
+          *ngIf="isAdmin"
+          routerLink="/dashboard/import-sustainability"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <span class="nav-icon">📄</span>
+          <span>Import Sustainability Files</span>
+        </a>
+      </nav>
+    </div>
+
+    <button class="logout-btn" type="button" (click)="logout()">
+      <span>⇦</span>
+      <span>Logout</span>
+    </button>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>{{ pageTitle }}</h1>
+        <p>Welcome back, {{ displayName }}</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-badge clickable" (click)="goToProfile()">
+          <div class="user-badge-avatar" *ngIf="profileImage; else defaultAvatar">
+            <img [src]="profileImage" alt="Profile" class="user-avatar-image" />
+          </div>
+
+          <ng-template #defaultAvatar>
+            <div class="user-badge-avatar default-avatar">
+              <span class="user-badge-icon">👤</span>
+            </div>
+          </ng-template>
+
+          <div class="user-badge-info">
+            <strong>{{ displayRole }}</strong>
+            <small>{{ displayName }}</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-wrapper">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

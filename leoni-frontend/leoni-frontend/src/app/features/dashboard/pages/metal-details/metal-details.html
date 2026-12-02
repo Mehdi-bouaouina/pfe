@@ -1,0 +1,105 @@
+<section class="metal-details-page">
+  <div class="details-top">
+    <div>
+      <p class="mini-title">{{ displayName }}</p>
+      <h2>Metal Analytics Overview</h2>
+    </div>
+
+    <a routerLink="/dashboard/metals" class="back-btn">← Back</a>
+  </div>
+
+  <!-- ❌ حذفنا loading-box -->
+  <!-- <div class="loading-box" *ngIf="loading">Loading charts...</div> -->
+
+  <div class="error-box" *ngIf="error">{{ error }}</div>
+
+  <section class="stats-grid">
+    <div class="stat-card blue metal-card">
+      <div class="stat-card-top">
+        <span class="stat-title">Metal</span>
+        <div class="stat-image-wrap">
+          <img [src]="metalImage" [alt]="displayName" class="stat-image" />
+        </div>
+      </div>
+      <div class="stat-value">{{ displayName }}</div>
+      <div class="stat-subtitle">Selected metal overview</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Weight</span>
+        <span class="stat-icon">⚖️</span>
+      </div>
+      <div class="stat-value small-stat-value">{{ totalMetals }}</div>
+      <div class="stat-subtitle">Total imported weight in kg</div>
+    </div>
+
+    <div class="stat-card yellow">
+      <div class="stat-card-top">
+        <span class="stat-title">Accounts</span>
+        <span class="stat-icon">🏢</span>
+      </div>
+      <div class="stat-value">{{ totalAccounts }}</div>
+      <div class="stat-subtitle">Linked customer accounts</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-card-top">
+        <span class="stat-title">Top Account</span>
+        <span class="stat-icon">👑</span>
+      </div>
+      <div class="stat-value">{{ topAccount || '-' }}</div>
+      <div class="stat-subtitle">Highest contributing account</div>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="chart-card large">
+      <div class="chart-header">
+        <div>
+          <h3>Weight by Account (kg)</h3>
+          <p class="chart-subtitle">Commercial account distribution for {{ displayName }}</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="weightChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card large">
+      <div class="chart-header">
+        <div>
+          <h3>Weight Percentage by Account</h3>
+          <p class="chart-subtitle">Commercial percentage contribution by account</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="percentageChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h3>Technical Weight IMDS (kg)</h3>
+          <p class="chart-subtitle">Technical source overview for {{ displayName }}</p>
+        </div>
+      </div>
+      <div class="chart-wrapper small-chart">
+        <canvas id="technicalChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h3>Commercial Weight SAP (kg)</h3>
+          <p class="chart-subtitle">Commercial source overview for {{ displayName }}</p>
+        </div>
+      </div>
+      <div class="chart-wrapper small-chart">
+        <canvas id="commercialChart"></canvas>
+      </div>
+    </div>
+  </section>
+</section>

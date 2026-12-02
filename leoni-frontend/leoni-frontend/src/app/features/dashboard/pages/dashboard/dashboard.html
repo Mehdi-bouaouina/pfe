@@ -1,0 +1,389 @@
+<!-- ADMIN DASHBOARD -->
+<ng-container *ngIf="isAdmin">
+  <section class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Users</span>
+        <span class="stat-icon">👥</span>
+      </div>
+      <div class="stat-value">{{ users.length }}</div>
+      <div class="stat-subtitle">Registered platform users</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Admins</span>
+        <span class="stat-icon">🛡️</span>
+      </div>
+      <div class="stat-value">{{ adminCount }}</div>
+      <div class="stat-subtitle">Admin platform access</div>
+    </div>
+
+    <div class="stat-card yellow">
+      <div class="stat-card-top">
+        <span class="stat-title">Metals Users</span>
+        <span class="stat-icon">⚙️</span>
+      </div>
+      <div class="stat-value">{{ metalsUserCount }}</div>
+      <div class="stat-subtitle">Users with metals access</div>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-card-top">
+        <span class="stat-title">Business Users</span>
+        <span class="stat-icon">🔗</span>
+      </div>
+      <div class="stat-value">{{ multisourcingUserCount + sustainabilityUserCount }}</div>
+      <div class="stat-subtitle">Multisourcing + sustainability users</div>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="dashboard-card role-card">
+      <div class="card-header">
+        <div>
+          <h3>Platform Access Overview</h3>
+          <p>Users distributed by modules</p>
+        </div>
+        <span class="badge-light">Admin</span>
+      </div>
+
+      <div class="module-grid">
+        <div class="module-box">
+          <span>⚙️</span>
+          <strong>{{ metalsUserCount }}</strong>
+          <p>Metals Users</p>
+        </div>
+
+        <div class="module-box">
+          <span>🔗</span>
+          <strong>{{ multisourcingUserCount }}</strong>
+          <p>Multisourcing Users</p>
+        </div>
+
+        <div class="module-box">
+          <span>🌿</span>
+          <strong>{{ sustainabilityUserCount }}</strong>
+          <p>Sustainability Users</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-card role-card">
+      <div class="card-header">
+        <div>
+          <h3>Admin Quick Actions</h3>
+          <p>Manage users and import data</p>
+        </div>
+        <span class="badge-light">Control</span>
+      </div>
+
+      <div class="quick-actions">
+        <a routerLink="/dashboard/create-user" class="quick-action">Create New User</a>
+        <a routerLink="/dashboard/import-excel/technical" class="quick-action"
+          >Import Metals Excel</a
+        >
+        <a routerLink="/dashboard/profile" class="quick-action">My Profile</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-card table-card">
+    <div class="card-header">
+      <div>
+        <h3>Users Table</h3>
+        <p>Manage platform access and roles</p>
+      </div>
+
+      <div class="users-summary">
+        <span class="table-count">Showing {{ users.length }} users</span>
+      </div>
+    </div>
+
+    <div *ngIf="loadingUsers" class="table-message">Loading users...</div>
+    <div *ngIf="usersError" class="table-message error">{{ usersError }}</div>
+
+    <div class="table-wrap" *ngIf="!loadingUsers && !usersError">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.id }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span class="role-badge admin-role" *ngIf="user.role === 'ADMIN'">ADMIN</span>
+              <span class="role-badge user-role" *ngIf="user.role !== 'ADMIN'">
+                {{ user.role }}
+              </span>
+            </td>
+            <td>
+              <button class="delete-btn" (click)="deleteUser(user.id)">Delete</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="users.length === 0">
+            <td colspan="4" class="empty-state">No users found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ng-container>
+
+<!-- METALS USER DASHBOARD -->
+<ng-container *ngIf="isMetalsUser">
+  <section class="metal-user-hero">
+    <div>
+      <span class="metal-badge">LEO Metals Workspace</span>
+      <h2>Metals Data Intelligence</h2>
+      <p>
+        Access IMDS data, SAP data, parts analysis, and comparison results from one professional
+        workspace.
+      </p>
+
+      <div class="metal-actions">
+        <a routerLink="/dashboard/metals" class="metal-primary">Open Metals</a>
+        <a routerLink="/dashboard/comparison" class="metal-secondary">Comparison Table</a>
+      </div>
+    </div>
+
+    <div class="metal-visual">
+      <span>⚙️</span>
+    </div>
+  </section>
+
+  <section class="metal-user-grid">
+    <div class="metal-card blue">
+      <span>⚙️</span>
+      <h3>LEO Metals</h3>
+      <strong>6 Types</strong>
+      <p>Track metals used in technical and purchasing data.</p>
+    </div>
+
+    <div class="metal-card green">
+      <span>🧩</span>
+      <h3>LEO Parts</h3>
+      <strong>Active</strong>
+      <p>Analyze parts and linked supplier information.</p>
+    </div>
+
+    <div class="metal-card orange">
+      <span>📊</span>
+      <h3>Comparison</h3>
+      <strong>IMDS / SAP</strong>
+      <p>Compare technical data with commercial data.</p>
+    </div>
+
+    <div class="metal-card red">
+      <span>⚠️</span>
+      <h3>Delta Check</h3>
+      <strong>Live</strong>
+      <p>Monitor differences and metal weight gaps.</p>
+    </div>
+  </section>
+
+  <section class="metal-overview-card">
+    <div class="metal-overview-left">
+      <span class="section-pill">Metals User</span>
+      <h3>Your Operational Dashboard</h3>
+      <p>
+        This workspace helps you review IMDS, SAP, parts, and comparison data with fast access to
+        the main metals modules.
+      </p>
+
+      <div class="quick-actions">
+        <a routerLink="/dashboard/metals/imds" class="quick-action">IMDS Data</a>
+        <a routerLink="/dashboard/metals/sap" class="quick-action">SAP Data</a>
+        <a routerLink="/dashboard/parts" class="quick-action">LEO Parts</a>
+      </div>
+    </div>
+
+    <div class="metal-overview-right">
+      <div class="mini-card high">
+        <span>Technical source</span>
+        <strong>IMDS</strong>
+      </div>
+
+      <div class="mini-card medium">
+        <span>Commercial source</span>
+        <strong>SAP</strong>
+      </div>
+
+      <div class="mini-card low">
+        <span>Analysis</span>
+        <strong>Delta</strong>
+      </div>
+    </div>
+  </section>
+</ng-container>
+
+<!-- MULTISOURCING USER DASHBOARD -->
+<ng-container *ngIf="isMultisourcingUser">
+  <section class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-card-top">
+        <span class="stat-title">Multisourcing</span>
+        <span class="stat-icon">🔗</span>
+      </div>
+      <div class="stat-value">Active</div>
+      <div class="stat-subtitle">Supplier sourcing module</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Suppliers</span>
+        <span class="stat-icon">🏭</span>
+      </div>
+      <div class="stat-value">Ready</div>
+      <div class="stat-subtitle">Supplier comparison workspace</div>
+    </div>
+
+    <div class="stat-card yellow">
+      <div class="stat-card-top">
+        <span class="stat-title">Analysis</span>
+        <span class="stat-icon">📈</span>
+      </div>
+      <div class="stat-value">Live</div>
+      <div class="stat-subtitle">Business sourcing indicators</div>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-card-top">
+        <span class="stat-title">Focus</span>
+        <span class="stat-icon">🎯</span>
+      </div>
+      <div class="stat-value">100%</div>
+      <div class="stat-subtitle">Only multisourcing access</div>
+    </div>
+  </section>
+
+  <section class="dashboard-card role-card">
+    <div class="card-header">
+      <div>
+        <h3>Multisourcing Dashboard</h3>
+        <p>Your workspace is focused only on LEO Multisourcing.</p>
+      </div>
+      <span class="badge-light">Multisourcing</span>
+    </div>
+
+    <div class="quick-actions">
+      <a routerLink="/dashboard/multisourcing" class="quick-action">Open LEO Multisourcing</a>
+      <a routerLink="/dashboard/profile" class="quick-action">My Profile</a>
+    </div>
+  </section>
+</ng-container>
+
+<!-- SUSTAINABILITY USER DASHBOARD -->
+<ng-container *ngIf="isSustainabilityUser">
+  <section class="sustainability-user-hero">
+    <div>
+      <span class="hero-badge">LEO Sustainability Workspace</span>
+      <h2>Supplier Sustainability Intelligence</h2>
+      <p>
+        Monitor supplier sustainability scores, compliance status, and risk levels from one
+        dedicated workspace.
+      </p>
+
+      <div class="hero-actions">
+        <a routerLink="/dashboard/sustainability" class="hero-primary">Open Sustainability</a>
+        <a routerLink="/dashboard/profile" class="hero-secondary">My Profile</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <span>🌿</span>
+    </div>
+  </section>
+
+  <section class="sustainability-user-grid">
+    <div class="su-card blue">
+      <span>🌿</span>
+      <h3>Active Access</h3>
+      <strong>Sustainability</strong>
+      <p>Dedicated access to supplier sustainability assessment.</p>
+    </div>
+
+    <div class="su-card green">
+      <span>📊</span>
+      <h3>Supplier Scoring</h3>
+      <strong>AI Score</strong>
+      <p>Review final supplier score and sustainability level.</p>
+    </div>
+
+    <div class="su-card orange">
+      <span>✅</span>
+      <h3>Compliance</h3>
+      <strong>Track</strong>
+      <p>Follow supplier assessment and Code of Conduct data.</p>
+    </div>
+
+    <div class="su-card red">
+      <span>⚠️</span>
+      <h3>Risk Monitoring</h3>
+      <strong>Review</strong>
+      <p>Identify low score suppliers requiring follow-up.</p>
+    </div>
+  </section>
+
+  <section class="sustainability-overview-card">
+    <div class="overview-left">
+      <span class="section-pill">Sustainability User</span>
+      <h3>Your Operational Dashboard</h3>
+      <p>
+        This workspace gives you a focused view of supplier sustainability performance with quick
+        access to rankings, scores, and recommendations.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <span>01</span>
+          <div>
+            <strong>Supplier ranking</strong>
+            <small>Classify suppliers by HIGH, MEDIUM, and LOW sustainability level.</small>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <span>02</span>
+          <div>
+            <strong>AI recommendation</strong>
+            <small>Use recommendations to support supplier follow-up decisions.</small>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <span>03</span>
+          <div>
+            <strong>Historical filters</strong>
+            <small>Review imported data by year and period.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overview-right">
+      <div class="mini-card high">
+        <span>Recommended</span>
+        <strong>HIGH</strong>
+      </div>
+
+      <div class="mini-card medium">
+        <span>Needs improvement</span>
+        <strong>MEDIUM</strong>
+      </div>
+
+      <div class="mini-card low">
+        <span>Risk follow-up</span>
+        <strong>LOW</strong>
+      </div>
+    </div>
+  </section>
+</ng-container>

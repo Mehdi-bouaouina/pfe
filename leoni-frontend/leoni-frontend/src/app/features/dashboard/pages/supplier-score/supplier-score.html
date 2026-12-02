@@ -1,0 +1,233 @@
+<section class="score-details-page">
+  <button class="back-btn" (click)="goBack()">← Back</button>
+
+  <div class="loading-box" *ngIf="loading">Loading details...</div>
+
+  <div class="error-box" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <ng-container *ngIf="!loading && details">
+    <section class="header-card">
+      <h1>{{ details.supplierName }}</h1>
+
+      <div class="score-info">
+        <div>
+          <span>Final Score</span>
+          <strong>{{ details.finalScore }}</strong>
+        </div>
+
+        <div>
+          <span>Level</span>
+          <strong>{{ details.sustainabilityLevel }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabs">
+      <button [class.active]="activeTab === 'assessment'" (click)="setTab('assessment')">
+        Assessment
+      </button>
+
+      <button [class.active]="activeTab === 'compliance'" (click)="setTab('compliance')">
+        Compliance
+      </button>
+
+      <button [class.active]="activeTab === 'transparency'" (click)="setTab('transparency')">
+        Transparency
+      </button>
+
+      <button [class.active]="activeTab === 'cooperation'" (click)="setTab('cooperation')">
+        Cooperation
+      </button>
+
+      <button [class.active]="activeTab === 'final'" (click)="setTab('final')">
+        Final Formula
+      </button>
+    </section>
+
+    <!-- ASSESSMENT -->
+
+    <div class="content-card" *ngIf="activeTab === 'assessment'">
+      <h2>Assessment Score</h2>
+
+      <div class="score-box">
+        {{ details.assessmentScore }}
+      </div>
+
+      <p>
+        Weight used in final calculation:
+        <strong>50%</strong>
+      </p>
+
+      <p>
+        Contribution:
+        <strong>
+          {{ contribution(details.assessmentScore, 50) }}
+        </strong>
+      </p>
+    </div>
+
+    <!-- COMPLIANCE -->
+
+    <div class="content-card" *ngIf="activeTab === 'compliance'">
+      <h2>Compliance Score</h2>
+
+      <div class="score-box">
+        {{ details.complianceScore }}
+      </div>
+
+      <p>
+        Weight used in final calculation:
+        <strong>20%</strong>
+      </p>
+
+      <p>
+        Contribution:
+        <strong>
+          {{ contribution(details.complianceScore, 20) }}
+        </strong>
+      </p>
+
+      <div *ngIf="details.complianceDetails">
+        <h3>COC Information</h3>
+
+        <ul>
+          <li>
+            Supplier:
+            {{ details.complianceDetails.supplierName }}
+          </li>
+
+          <li>
+            Status:
+            {{ details.complianceDetails.statusText }}
+          </li>
+
+          <li>
+            NQC:
+            {{ details.complianceDetails.acceptanceCocViaNqc }}
+          </li>
+
+          <li>
+            Ariba:
+            {{ details.complianceDetails.acceptanceCocViaAriba }}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TRANSPARENCY -->
+
+    <div class="content-card" *ngIf="activeTab === 'transparency'">
+      <h2>Transparency Score</h2>
+
+      <div class="score-box">
+        {{ details.transparencyScore }}
+      </div>
+
+      <p>
+        Weight used in final calculation:
+        <strong>20%</strong>
+      </p>
+
+      <p>
+        Contribution:
+        <strong>
+          {{ contribution(details.transparencyScore, 20) }}
+        </strong>
+      </p>
+
+      <h3>Arriba Answers</h3>
+
+      <table *ngIf="details.transparencyDetails?.length" class="details-table">
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>Question</th>
+            <th>Answer</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of details.transparencyDetails">
+            <td>{{ row.sectionName }}</td>
+            <td>{{ row.questionText }}</td>
+            <td>{{ row.answerText }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- COOPERATION -->
+
+    <div class="content-card" *ngIf="activeTab === 'cooperation'">
+      <h2>Cooperation Score</h2>
+
+      <div class="score-box">
+        {{ details.cooperationScore }}
+      </div>
+
+      <p>
+        Weight used in final calculation:
+        <strong>10%</strong>
+      </p>
+
+      <p>
+        Contribution:
+        <strong>
+          {{ contribution(details.cooperationScore, 10) }}
+        </strong>
+      </p>
+
+      <div class="info-block">
+        <p>
+          Rating:
+          <strong>{{ details.cooperationRating }}</strong>
+        </p>
+
+        <p>Comment:</p>
+
+        <div class="comment-box">
+          {{ details.cooperationComment }}
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL -->
+
+    <div class="content-card" *ngIf="activeTab === 'final'">
+      <h2>Final Score Formula</h2>
+
+      <div class="formula-box">
+        {{ details.finalFormula }}
+      </div>
+
+      <div class="summary-grid">
+        <div>
+          Assessment:
+          {{ contribution(details.assessmentScore, 50) }}
+        </div>
+
+        <div>
+          Compliance:
+          {{ contribution(details.complianceScore, 20) }}
+        </div>
+
+        <div>
+          Transparency:
+          {{ contribution(details.transparencyScore, 20) }}
+        </div>
+
+        <div>
+          Cooperation:
+          {{ contribution(details.cooperationScore, 10) }}
+        </div>
+      </div>
+
+      <h3>
+        Final Score :
+        {{ details.finalScore }}
+      </h3>
+    </div>
+  </ng-container>
+</section>

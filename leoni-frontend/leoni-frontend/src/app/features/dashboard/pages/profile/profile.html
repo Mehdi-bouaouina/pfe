@@ -1,0 +1,140 @@
+<section class="profile-page">
+  <div class="toast-container">
+    <div class="toast" *ngIf="toastVisible" [ngClass]="toastType">
+      <span class="toast-icon">{{ toastType === 'success' ? '✓' : '!' }}</span>
+      <span class="toast-text">{{ toastMessage }}</span>
+    </div>
+  </div>
+
+  <section class="profile-hero">
+    <div class="hero-left">
+      <div class="avatar-wrapper">
+        <div class="avatar">
+          <img *ngIf="previewImage; else defaultAvatar" [src]="previewImage" alt="Profile image" />
+          <ng-template #defaultAvatar>
+            <span>{{ firstLetter }}</span>
+          </ng-template>
+        </div>
+
+        <label class="camera-badge" [class.disabled]="uploadingImage">
+          {{ uploadingImage ? '...' : '📷' }}
+          <input
+            type="file"
+            accept="image/*"
+            (change)="onFileSelected($event)"
+            [disabled]="uploadingImage"
+            hidden
+          />
+        </label>
+      </div>
+
+      <div class="hero-text">
+        <h2>{{ name | titlecase }}</h2>
+        <p>{{ email }}</p>
+
+        <div class="hero-tags">
+          <span class="tag">{{ displayRole }}</span>
+          <span class="tag soft">LEONI User</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-grid">
+    <div class="card profile-card">
+      <div class="card-header">
+        <div>
+          <h3>Edit Profile</h3>
+          <p>Update your personal information</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="displayName">Display Name</label>
+          <input
+            id="displayName"
+            name="displayName"
+            type="text"
+            [(ngModel)]="name"
+            placeholder="Enter your name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="emailAddress">Email Address</label>
+          <input id="emailAddress" name="emailAddress" type="text" [value]="email" disabled />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button
+          class="btn-primary"
+          type="button"
+          (click)="saveProfile()"
+          [disabled]="savingProfile"
+        >
+          {{ savingProfile ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="card security-card">
+      <div class="card-header">
+        <div>
+          <h3>Change Password</h3>
+          <p>Keep your account secure</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="newPassword">New Password</label>
+        <div class="password-field">
+          <input
+            id="newPassword"
+            name="newPassword"
+            [type]="showNewPassword ? 'text' : 'password'"
+            [(ngModel)]="newPassword"
+            (input)="onPasswordInput()"
+            placeholder="Enter new password"
+          />
+          <button type="button" class="toggle-password" (click)="toggleNewPassword()">
+            {{ showNewPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="password-field">
+          <input
+            id="confirmPassword"
+            name="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            (input)="onPasswordInput()"
+            placeholder="Confirm new password"
+          />
+          <button type="button" class="toggle-password" (click)="toggleConfirmPassword()">
+            {{ showConfirmPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <p class="field-error" *ngIf="passwordError">
+        {{ passwordError }}
+      </p>
+
+      <div class="action-row">
+        <button
+          class="btn-secondary"
+          type="button"
+          (click)="changePassword()"
+          [disabled]="changingPassword"
+        >
+          {{ changingPassword ? 'Updating...' : 'Update Password' }}
+        </button>
+      </div>
+    </div>
+  </section>
+</section>

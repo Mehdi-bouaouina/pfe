@@ -1,0 +1,172 @@
+<section class="comparison-page">
+  <section class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Technical Weight</span>
+        <span class="stat-icon">🧪</span>
+      </div>
+      <div class="stat-value">{{ formatCardValue(totalTechnical) }}</div>
+      <div class="stat-subtitle">All metals - IMDS</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Commercial Weight</span>
+        <span class="stat-icon">📦</span>
+      </div>
+      <div class="stat-value">{{ formatCardValue(totalCommercial) }}</div>
+      <div class="stat-subtitle">All metals - SAP</div>
+    </div>
+
+    <div class="stat-card orange">
+      <div class="stat-card-top">
+        <span class="stat-title">Global Delta</span>
+        <span class="stat-icon">Δ</span>
+      </div>
+      <div class="stat-value">{{ formatCardValue(totalDelta) }}</div>
+      <div class="stat-subtitle">Commercial - Technical</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-card-top">
+        <span class="stat-title">Compared Metals</span>
+        <span class="stat-icon">⚙</span>
+      </div>
+      <div class="stat-value">{{ visibleMetals.length }}</div>
+      <div class="stat-subtitle">{{ visibleMetalsLabel }}</div>
+    </div>
+  </section>
+
+  <section class="comparison-table-card">
+    <div class="table-header">
+      <h2>Comparison Matrix</h2>
+
+      <button class="export-btn top-export-btn" type="button" (click)="exportCsv()">
+        Export Excel
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="metal-select-wrapper">
+        <button class="metal-select-btn" type="button" (click)="toggleMetalsDropdown()">
+          <span>{{ selectedMetalKeys.length === 0 ? 'All Metals' : visibleMetalsLabel }}</span>
+          <span>⌄</span>
+        </button>
+
+        <div class="metal-select-menu" *ngIf="metalsDropdownOpen">
+          <label class="metal-select-option" *ngFor="let metal of metals">
+            <input
+              type="checkbox"
+              [checked]="isMetalChecked(metal.key)"
+              (change)="onMetalCheckboxChange($event, metal.key)"
+            />
+            <span>{{ metal.label }} ({{ metal.short }})</span>
+          </label>
+
+          <button class="show-all-metals-btn" type="button" (click)="clearMetalsFilter()">
+            All Metals
+          </button>
+        </div>
+      </div>
+
+      <div class="inner-search-box">
+        <span class="search-icon">🔍</span>
+        <textarea
+          [(ngModel)]="searchTerm"
+          placeholder="Part number or multiple part numbers"
+          (keydown.enter)="onEnterSearch($event)"
+        ></textarea>
+      </div>
+
+      <button class="search-btn" type="button" (click)="onSearch()">Search</button>
+
+      <button class="reset-search-btn" type="button" (click)="resetSearch()">Reset</button>
+    </div>
+
+    <div class="loading-box" *ngIf="loading">Loading comparison...</div>
+    <div class="error-box" *ngIf="error">{{ error }}</div>
+
+    <div class="table-wrapper" *ngIf="!loading && comparisons.length > 0">
+      <table class="comparison-matrix-table">
+        <thead>
+          <tr class="head-row-1">
+            <th rowspan="2" class="sticky-left part-head">Leoni P-Number</th>
+
+            <th *ngFor="let metal of visibleMetals" colspan="4" class="metal-head">
+              {{ metal.label }} <span>({{ metal.short }})</span>
+            </th>
+          </tr>
+
+          <tr class="head-row-2">
+            <ng-container *ngFor="let metal of visibleMetals">
+              <th *ngFor="let field of fields" class="sub-head">
+                {{ field.label }}
+              </th>
+            </ng-container>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of comparisons">
+            <td class="sticky-left pn-cell">
+              <span class="pn-badge">{{ getDisplayPartNumber(item) }}</span>
+            </td>
+
+            <ng-container *ngFor="let metal of visibleMetals">
+              <ng-container *ngFor="let field of fields">
+                <td [ngClass]="getCellClass(item, metal.key, field.key)">
+                  <span class="value-badge">
+                    {{ getCellDisplay(item, metal.key, field.key) }}
+                  </span>
+                </td>
+              </ng-container>
+            </ng-container>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !error && comparisons.length === 0">
+      No comparison data found.
+    </div>
+
+    <div
+      class="pagination-bar bottom-pagination"
+      *ngIf="!loading && !error && comparisons.length > 0"
+    >
+      <div class="page-left">
+        <label>Rows per page</label>
+        <select [value]="pageSize" (change)="onPageSizeChange($event)">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+      </div>
+
+      <div class="page-center">
+        Page <strong>{{ currentPage + 1 }}</strong>
+      </div>
+
+      <div class="page-right">
+        <button
+          class="page-btn"
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 0"
+        >
+          Previous
+        </button>
+
+        <button
+          class="page-btn"
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages - 1"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</section>

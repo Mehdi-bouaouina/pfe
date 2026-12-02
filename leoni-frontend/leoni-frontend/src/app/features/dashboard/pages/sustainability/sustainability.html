@@ -1,0 +1,292 @@
+<section class="sustainability-page">
+  <section class="sustainability-hero" *ngIf="!loading && !error">
+    <div class="hero-content">
+      <span class="hero-badge">AI Sustainability Intelligence</span>
+
+      <h1>Supplier Sustainability Assessment</h1>
+
+      <p>
+        Analyze supplier evaluation and Code of Conduct data to identify recommended, medium-risk,
+        and risky suppliers.
+      </p>
+
+      <div class="hero-meta">
+        <div class="hero-filter">
+          <label>Year</label>
+          <select [(ngModel)]="year" (change)="onYearChange()">
+            <option *ngFor="let y of availableYears" [ngValue]="y">
+              {{ y }}
+            </option>
+          </select>
+        </div>
+
+        <div class="hero-filter">
+          <label>Period</label>
+          <select [(ngModel)]="periodType" (change)="onPeriodChange()">
+            <option value="S1">S1</option>
+            <option value="S2">S2</option>
+          </select>
+        </div>
+
+        <span class="hero-counter">{{ overview.totalSuppliers }} suppliers analyzed</span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button class="refresh-btn" type="button" (click)="loadData()">Refresh Data</button>
+
+      <a *ngIf="isAdmin" class="import-btn" routerLink="/dashboard/import-sustainability">
+        Import Sustainability Files
+      </a>
+    </div>
+  </section>
+
+  <section class="stats-grid" *ngIf="!loading && !error">
+    <div class="stat-card blue">
+      <div class="stat-card-top">
+        <span class="stat-title">Total Suppliers</span>
+        <span class="stat-icon">🏭</span>
+      </div>
+      <div class="stat-value">{{ overview.totalSuppliers }}</div>
+      <div class="stat-subtitle">Imported sustainability suppliers</div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-card-top">
+        <span class="stat-title">Average Score</span>
+        <span class="stat-icon">📊</span>
+      </div>
+      <div class="stat-value">{{ overview.averageFinalScore | number: '1.2-2' }}</div>
+      <div class="stat-subtitle">Average final sustainability score</div>
+    </div>
+
+    <div class="stat-card emerald">
+      <div class="stat-card-top">
+        <span class="stat-title">A Suppliers</span>
+        <span class="stat-icon">✅</span>
+      </div>
+      <div class="stat-value">{{ overview.highCount }}</div>
+      <div class="stat-subtitle">Recommended suppliers</div>
+    </div>
+
+    <div class="stat-card yellow">
+      <div class="stat-card-top">
+        <span class="stat-title">B Suppliers</span>
+        <span class="stat-icon">⚠️</span>
+      </div>
+      <div class="stat-value">{{ overview.mediumCount }}</div>
+      <div class="stat-subtitle">Need improvement</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-card-top">
+        <span class="stat-title">C Suppliers</span>
+        <span class="stat-icon">🔻</span>
+      </div>
+      <div class="stat-value">{{ overview.lowCount }}</div>
+      <div class="stat-subtitle">Risky suppliers</div>
+    </div>
+  </section>
+
+  <div class="error-box" *ngIf="error">{{ error }}</div>
+  <div class="loading-box" *ngIf="loading">Loading sustainability data...</div>
+
+  <section class="ai-ranking-grid" *ngIf="!loading && !error">
+    <div class="ranking-card high-ranking">
+      <div class="ranking-header">
+        <span>🏆</span>
+        <div>
+          <h3>A Sustainable Suppliers</h3>
+          <p>Best suppliers based on final score</p>
+          <strong class="ranking-total">{{ topSuppliersTotal }} suppliers</strong>
+        </div>
+      </div>
+
+      <div class="ranking-list" *ngIf="topSuppliers.length > 0; else noTopSuppliers">
+        <div class="ranking-row" *ngFor="let supplier of topSuppliers; let i = index">
+          <span class="rank-number">{{ i + 1 }}</span>
+          <div>
+            <a
+              class="ranking-supplier-link"
+              [routerLink]="['/dashboard/sustainability/supplier', supplier.supplierName]"
+              [queryParams]="{ year: year, periodLabel: periodLabel }"
+            >
+              {{ supplier.supplierName }}
+            </a>
+            <small>Final score: {{ supplier.finalScore | number: '1.2-2' }}</small>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noTopSuppliers>
+        <div class="empty-ranking">No A suppliers found.</div>
+      </ng-template>
+    </div>
+
+    <div class="ranking-card medium-ranking">
+      <div class="ranking-header">
+        <span>⚠️</span>
+        <div>
+          <h3>B Attention Suppliers</h3>
+          <p>Acceptable suppliers but need improvement</p>
+          <strong class="ranking-total">{{ mediumSuppliersTotal }} suppliers</strong>
+        </div>
+      </div>
+
+      <div class="ranking-list" *ngIf="mediumSuppliers.length > 0; else noMediumSuppliers">
+        <div class="ranking-row" *ngFor="let supplier of mediumSuppliers; let i = index">
+          <span class="rank-number">{{ i + 1 }}</span>
+          <div>
+            <a
+              class="ranking-supplier-link"
+              [routerLink]="['/dashboard/sustainability/supplier', supplier.supplierName]"
+              [queryParams]="{ year: year, periodLabel: periodLabel }"
+            >
+              {{ supplier.supplierName }}
+            </a>
+            <small>Final score: {{ supplier.finalScore | number: '1.2-2' }}</small>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noMediumSuppliers>
+        <div class="empty-ranking">No B suppliers found.</div>
+      </ng-template>
+    </div>
+
+    <div class="ranking-card low-ranking">
+      <div class="ranking-header">
+        <span>🚨</span>
+        <div>
+          <h3>C Risky Suppliers</h3>
+          <p>Suppliers requiring sustainability review</p>
+          <strong class="ranking-total">{{ riskySuppliersTotal }} suppliers</strong>
+        </div>
+      </div>
+
+      <div class="ranking-list" *ngIf="riskySuppliers.length > 0; else noRiskySuppliers">
+        <div class="ranking-row" *ngFor="let supplier of riskySuppliers; let i = index">
+          <span class="rank-number">{{ i + 1 }}</span>
+          <div>
+            <a
+              class="ranking-supplier-link"
+              [routerLink]="['/dashboard/sustainability/supplier', supplier.supplierName]"
+              [queryParams]="{ year: year, periodLabel: periodLabel }"
+            >
+              {{ supplier.supplierName }}
+            </a>
+            <small>Final score: {{ supplier.finalScore | number: '1.2-2' }}</small>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noRiskySuppliers>
+        <div class="empty-ranking">No C suppliers found.</div>
+      </ng-template>
+    </div>
+  </section>
+
+  <section class="parts-table-card" *ngIf="!loading && !error">
+    <div class="table-header">
+      <div>
+        <h2>Sustainability Table View</h2>
+        <p>Showing {{ totalElements }} suppliers (Page {{ currentPage + 1 }} / {{ totalPages }})</p>
+      </div>
+
+      <button class="export-btn" type="button" (click)="exportCsv()">Export Excel</button>
+    </div>
+
+    <div class="filters-row">
+      <div class="search-box">
+        <textarea
+          [(ngModel)]="searchTerm"
+          (input)="onSearchInput()"
+          placeholder="Search one supplier or multiple suppliers..."
+        ></textarea>
+      </div>
+
+      <select [(ngModel)]="selectedLevel" (change)="onLevelChange()">
+        <option value="">All Levels</option>
+        <option value="HIGH">A</option>
+        <option value="MEDIUM">B</option>
+        <option value="LOW">C</option>
+      </select>
+
+      <button class="reset-btn" type="button" (click)="resetFilters()">Reset</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="parts-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Supplier</th>
+            <th>Assessment Score</th>
+            <th>Compliance Score</th>
+            <th>Final Score</th>
+            <th>Sustainability Level</th>
+            <th>AI Recommendation</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let supplier of pagedSuppliers; let i = index">
+            <td>{{ getDisplayRowNumber(i) }}</td>
+
+            <td class="supplier-name">
+              <a
+                class="supplier-link"
+                [routerLink]="['/dashboard/sustainability/supplier', supplier.supplierName]"
+                [queryParams]="{ year: year, periodLabel: periodLabel }"
+              >
+                {{ supplier.supplierName || '-' }}
+              </a>
+            </td>
+
+            <td>{{ supplier.assessmentScore | number: '1.4-4' }}</td>
+            <td>{{ supplier.complianceScore | number: '1.0-0' }}</td>
+            <td>{{ supplier.finalScore | number: '1.4-4' }}</td>
+
+            <td>
+              <span class="status-badge" [ngClass]="getLevelClass(supplier.sustainabilityLevel)">
+                {{ getLevelLabel(supplier.sustainabilityLevel) }}
+              </span>
+            </td>
+
+            <td class="recommendation-cell">
+              {{ getRecommendation(supplier.sustainabilityLevel) }}
+            </td>
+          </tr>
+
+          <tr *ngIf="pagedSuppliers.length === 0">
+            <td colspan="7" class="empty-state">No suppliers found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar">
+      <div class="page-left">
+        <label for="pageSize">Rows per page</label>
+        <select id="pageSize" [value]="pageSize" (change)="onPageSizeChange($event)">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+      </div>
+
+      <div class="page-center">Page {{ currentPage + 1 }} / {{ totalPages }}</div>
+
+      <div class="page-right">
+        <button class="page-btn" (click)="previousPage()" [disabled]="currentPage === 0">
+          Previous
+        </button>
+
+        <button class="page-btn" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</section>

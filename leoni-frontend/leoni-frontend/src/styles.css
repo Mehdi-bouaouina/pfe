@@ -1,0 +1,37 @@
+/* You can add global styles to this file, and also import other style files */
+/* Global Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: 'Inter', sans-serif;
+  background: #f4f7fb;
+  color: #17324d;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Global Variables */
+:root {
+  --leoni-blue: #0f4c8a;
+  --leoni-blue-dark: #0b3b69;
+  --leoni-blue-soft: #eaf2fb;
+  --leoni-soft: #f4f8fd;
+  --bg-light: #f4f7fb;
+  --white: #ffffff;
+  --text-dark: #17324d;
+  --text-soft: #66788a;
+  --border-soft: #dce6f1;
+  --input-border: #d7e0ea;
+  --shadow-soft: 0 10px 30px rgba(15, 76, 138, 0.08);
+  --shadow-medium: 0 18px 45px rgba(15, 76, 138, 0.12);
+}

@@ -1,0 +1,29 @@
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-block">
+        <div class="brand-text">LEONI</div>
+        <div class="brand-app">LEOpurchasing</div>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        <span class="nav-icon">◔</span>
+        <span>Home</span>
+      </a>
+
+      <a routerLink="/auth/login" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">↪</span>
+        <span>Login</span>
+      </a>
+    </nav>
+  </div>
+
+  <button class="sidebar-action-btn">Smart Platform</button>
+</aside>

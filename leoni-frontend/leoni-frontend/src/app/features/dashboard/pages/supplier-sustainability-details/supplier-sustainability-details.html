@@ -1,0 +1,237 @@
+<section class="supplier-details-page">
+  <button class="back-btn" type="button" (click)="goBack()">← Back to Sustainability</button>
+
+  <div class="loading-box" *ngIf="loading">Loading supplier details...</div>
+  <div class="error-box" *ngIf="error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error && supplier">
+    <section class="supplier-hero">
+      <div>
+        <span class="hero-badge">Supplier Sustainability Profile</span>
+        <h1>{{ supplier.supplierName }}</h1>
+        <p>
+          Detailed sustainability performance based on imported supplier evaluation, COC,
+          cooperation and transparency data.
+        </p>
+
+        <div class="hero-meta">
+          <span>Year: {{ year }}</span>
+          <span>Period: {{ periodLabel }}</span>
+          <span>Source: {{ supplier.sourceFileName || 'Imported files' }}</span>
+        </div>
+        <div class="hero-actions">
+          <button class="email-report-btn" type="button" (click)="sendEmailReport()">
+            📧 Send Sustainability Report
+          </button>
+        </div>
+      </div>
+
+      <div class="score-circle" [ngClass]="getLevelClass(supplier.sustainabilityLevel)">
+        <strong>{{ supplier.finalScore | number: '1.1-1' }}</strong>
+        <span>Final Score</span>
+      </div>
+    </section>
+
+    <section class="cards-grid">
+      <div class="score-card blue-card clickable" (click)="openScoreDetails('assessment')">
+        <div class="stat-card-top">
+          <p>Assessment Score</p>
+          <span class="card-icon">📊</span>
+        </div>
+        <strong>{{ supplier.assessmentScore | number: '1.2-2' }}</strong>
+        <small>Supplier evaluation result</small>
+      </div>
+
+      <div class="score-card green-card clickable" (click)="openScoreDetails('compliance')">
+        <div class="stat-card-top">
+          <p>Compliance Score</p>
+          <span class="card-icon">✅</span>
+        </div>
+        <strong>{{ supplier.complianceScore | number: '1.2-2' }}</strong>
+        <small>Code of Conduct compliance</small>
+      </div>
+
+      <div class="score-card emerald-card clickable" (click)="openScoreDetails('transparency')">
+        <div class="stat-card-top">
+          <p>Transparency Score</p>
+          <span class="card-icon">🔎</span>
+        </div>
+        <strong>{{ supplier.transparencyScore | number: '1.2-2' }}</strong>
+        <small>Data clarity and availability</small>
+      </div>
+
+      <div class="score-card yellow-card clickable" (click)="openScoreDetails('cooperation')">
+        <div class="stat-card-top">
+          <p>Cooperation Score</p>
+          <span class="card-icon">🤝</span>
+        </div>
+        <strong>{{ supplier.cooperationScore | number: '1.2-2' }}</strong>
+        <small>Supplier collaboration level</small>
+      </div>
+    </section>
+
+    <section class="details-grid">
+      <div class="panel">
+        <h2>Score Breakdown</h2>
+
+        <div class="metric-row clickable" (click)="openScoreDetails('assessment')">
+          <div class="metric-top">
+            <span>Assessment</span>
+            <strong>{{ supplier.assessmentScore | number: '1.2-2' }}%</strong>
+          </div>
+          <div class="track">
+            <div class="fill blue" [style.width.%]="getScoreValue(supplier.assessmentScore)"></div>
+          </div>
+        </div>
+
+        <div class="metric-row clickable" (click)="openScoreDetails('assessment')">
+          <div class="metric-top">
+            <span>Compliance</span>
+            <strong>{{ supplier.complianceScore | number: '1.2-2' }}%</strong>
+          </div>
+          <div class="track">
+            <div class="fill green" [style.width.%]="getScoreValue(supplier.complianceScore)"></div>
+          </div>
+        </div>
+
+        <div class="metric-row clickable" (click)="openScoreDetails('assessment')">
+          <div class="metric-top">
+            <span>Transparency</span>
+            <strong>{{ supplier.transparencyScore | number: '1.2-2' }}%</strong>
+          </div>
+          <div class="track">
+            <div
+              class="fill violet"
+              [style.width.%]="getScoreValue(supplier.transparencyScore)"
+            ></div>
+          </div>
+        </div>
+
+        <div class="metric-row clickable" (click)="openScoreDetails('assessment')">
+          <div class="metric-top">
+            <span>Cooperation</span>
+            <strong>{{ supplier.cooperationScore | number: '1.2-2' }}%</strong>
+          </div>
+          <div class="track">
+            <div
+              class="fill orange"
+              [style.width.%]="getScoreValue(supplier.cooperationScore)"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>AI Sustainability Decision</h2>
+
+        <div class="decision-box" [ngClass]="getLevelClass(supplier.sustainabilityLevel)">
+          <span>{{ getLevelLabel(supplier.sustainabilityLevel) }}</span>
+          <strong>{{ getRecommendation(supplier.sustainabilityLevel) }}</strong>
+        </div>
+
+        <div class="info-list">
+          <div>
+            <span>Final Score</span>
+            <strong>{{ supplier.finalScore | number: '1.2-2' }}</strong>
+          </div>
+
+          <div>
+            <span>Import Type</span>
+            <strong>{{ supplier.importType || 'MANUAL' }}</strong>
+          </div>
+
+          <div>
+            <span>Source File</span>
+            <strong>{{ supplier.sourceFileName || '-' }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ai-grid">
+      <div class="ai-panel">
+        <h2>AI Prediction</h2>
+
+        <div class="ai-loading" *ngIf="aiLoading">Loading AI analysis...</div>
+
+        <ng-container *ngIf="riskAnalysis">
+          <div class="ai-decision" [ngClass]="getLevelClass(riskAnalysis.prediction)">
+            <span>{{ getLevelLabel(riskAnalysis.prediction) }}</span>
+            <strong>{{ riskAnalysis.confidence | number: '1.1-1' }}% confidence</strong>
+          </div>
+
+          <p class="ai-recommendation">{{ riskAnalysis.recommendation }}</p>
+        </ng-container>
+      </div>
+
+      <div class="ai-panel">
+        <h2>Prediction Probabilities</h2>
+
+        <div class="probability-list" *ngIf="riskAnalysis">
+          <div class="probability-row" *ngFor="let item of getProbabilityEntries()">
+            <div class="probability-top">
+              <span>{{ item.displayLabel }}</span>
+              <strong>{{ item.value }}%</strong>
+            </div>
+
+            <div class="probability-track">
+              <div
+                class="probability-fill"
+                [ngClass]="getLevelClass(item.label)"
+                [style.width.%]="item.value"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-panel">
+        <h2>Risk Analysis</h2>
+
+        <ng-container *ngIf="riskAnalysis">
+          <div class="risk-badge" [ngClass]="getRiskClass(riskAnalysis.riskLevel)">
+            {{ riskAnalysis.riskLevel }} RISK
+          </div>
+
+          <h3>Reasons</h3>
+          <ul>
+            <li *ngFor="let reason of riskAnalysis.reasons">{{ reason }}</li>
+          </ul>
+
+          <h3>Improvement Plan</h3>
+          <ul>
+            <li *ngFor="let action of riskAnalysis.improvementPlan">{{ action }}</li>
+          </ul>
+        </ng-container>
+      </div>
+
+      <div class="ai-panel">
+        <h2>AI Insights</h2>
+
+        <div class="insights-grid">
+          <div class="insight-item" *ngFor="let insight of getAiInsights()">
+            <span>✓</span>
+            <p>{{ insight }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-panel wide">
+        <h2>Explainable AI</h2>
+
+        <ng-container *ngIf="explainability">
+          <h3>Top Factors</h3>
+
+          <div class="factor-list">
+            <span *ngFor="let factor of explainability.topFactors">{{ factor }}</span>
+          </div>
+
+          <h3>Why this prediction?</h3>
+          <ul>
+            <li *ngFor="let item of explainability.explanation">{{ item }}</li>
+          </ul>
+        </ng-container>
+      </div>
+    </section>
+  </ng-container>
+</section>

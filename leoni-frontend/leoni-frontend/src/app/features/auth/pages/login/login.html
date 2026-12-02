@@ -1,0 +1,153 @@
+<div class="login-layout">
+  <app-sidebar></app-sidebar>
+
+  <div
+    class="custom-toast"
+    *ngIf="showToast"
+    [ngClass]="toastType === 'success' ? 'toast-success' : 'toast-error'"
+  >
+    <div class="toast-icon">
+      {{ toastType === 'success' ? '✓' : '!' }}
+    </div>
+
+    <div class="toast-content">
+      <strong>{{ toastType === 'success' ? 'Success' : 'Error' }}</strong>
+      <span>{{ toastMessage }}</span>
+    </div>
+
+    <button type="button" class="toast-close" (click)="closeToast()">×</button>
+  </div>
+
+  <main class="main-content">
+    <div class="login-wrapper">
+      <div class="welcome-panel">
+        <span class="panel-tag">Secure Access</span>
+        <h2>Welcome to LEOpurchasing</h2>
+        <p>
+          Access your dashboard, compare metals, track sustainability indicators and explore
+          AI-powered insights in one modern workspace.
+        </p>
+
+        <div class="panel-points">
+          <div class="point-card">
+            <span class="point-icon">🛡</span>
+            <div>
+              <strong>Secure login</strong>
+              <p>Protected authentication flow</p>
+            </div>
+          </div>
+
+          <div class="point-card">
+            <span class="point-icon">📊</span>
+            <div>
+              <strong>Analytics ready</strong>
+              <p>Dashboards and KPIs available</p>
+            </div>
+          </div>
+
+          <div class="point-card">
+            <span class="point-icon">🤖</span>
+            <div>
+              <strong>AI support</strong>
+              <p>Smart recommendations and trends</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <div class="login-header">
+          <span class="login-tag">Authentication</span>
+          <h1>Welcome back</h1>
+          <p>Login to continue to your workspace</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit(f)" #f="ngForm" class="login-form" novalidate>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="text"
+              name="email"
+              [(ngModel)]="email"
+              #emailCtrl="ngModel"
+              required
+              pattern=".*@leoni\.com"
+              placeholder="example@leoni.com"
+              (ngModelChange)="clearErrors('email')"
+              [class.input-error]="
+                (emailCtrl.invalid && (emailCtrl.touched || emailCtrl.dirty)) || !!emailError
+              "
+            />
+
+            <small
+              class="field-error"
+              *ngIf="emailCtrl.invalid && (emailCtrl.touched || emailCtrl.dirty)"
+            >
+              <span *ngIf="emailCtrl.errors?.['required']">Email is required.</span>
+              <span *ngIf="emailCtrl.errors?.['pattern']">
+                Email must be like: example@leoni.com
+              </span>
+            </small>
+
+            <div class="server-field-error" *ngIf="emailError">
+              <span class="error-icon">!</span>
+              <span>{{ emailError }}</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="password-box">
+              <input
+                id="password"
+                [type]="showPassword ? 'text' : 'password'"
+                name="password"
+                [(ngModel)]="password"
+                #passCtrl="ngModel"
+                required
+                minlength="6"
+                placeholder="Enter your password"
+                (ngModelChange)="clearErrors('password')"
+                [class.input-error]="
+                  (passCtrl.invalid && (passCtrl.touched || passCtrl.dirty)) || !!passwordError
+                "
+              />
+
+              <button
+                type="button"
+                class="toggle-btn"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+              >
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+
+            <small
+              class="field-error"
+              *ngIf="passCtrl.invalid && (passCtrl.touched || passCtrl.dirty)"
+            >
+              <span *ngIf="passCtrl.errors?.['required']">Password is required.</span>
+              <span *ngIf="passCtrl.errors?.['minlength']">Minimum 6 characters.</span>
+            </small>
+
+            <div class="server-field-error" *ngIf="passwordError">
+              <span class="error-icon">!</span>
+              <span>{{ passwordError }}</span>
+            </div>
+          </div>
+
+          <button type="submit" class="login-btn" [disabled]="loading">
+            {{ loading ? 'Logging in...' : 'Login' }}
+          </button>
+
+          <p class="register-text">Your account is created by the administrator.</p>
+
+          <p class="form-global-error" *ngIf="globalError">{{ globalError }}</p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>

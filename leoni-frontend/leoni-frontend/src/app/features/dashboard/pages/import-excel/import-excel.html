@@ -1,0 +1,121 @@
+<div class="import-page">
+  <div class="import-card">
+    <div class="import-header">
+      <div>
+        <h2>Import Excel File</h2>
+        <p>Upload and validate your Excel file containing technical and commercial data.</p>
+      </div>
+    </div>
+
+    <div
+      class="upload-zone"
+      *ngIf="viewState === 'idle' || viewState === 'uploading'"
+      [class.uploading]="loading"
+      [class.drag-over]="isDragOver"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="upload-hero" *ngIf="!loading">
+        <div class="upload-icon-wrap">
+          <span class="upload-icon">📤</span>
+        </div>
+
+        <h3>{{ isDragOver ? 'Drop your file here' : 'Drag & drop your Excel file' }}</h3>
+        <p class="upload-subtitle">Or choose a file manually. Accepted formats: .xls, .xlsx</p>
+      </div>
+
+      <div class="upload-hero loading-state" *ngIf="loading">
+        <div class="upload-loader">
+          <div class="spinner"></div>
+        </div>
+
+        <h3>Import in progress...</h3>
+        <p class="upload-subtitle">{{ progressText }}</p>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>{{ progressLabel }}</span>
+            <strong>{{ progressValue }}%</strong>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-real" [style.width.%]="progressValue"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-picker-row">
+        <input
+          id="excelFile"
+          type="file"
+          accept=".xls,.xlsx"
+          (change)="onFileSelected($event)"
+          [disabled]="loading"
+        />
+
+        <label for="excelFile" class="file-picker-btn" [class.disabled]="loading">
+          Choose file
+        </label>
+      </div>
+
+      <div class="file-name" *ngIf="selectedFileName">
+        <span class="file-chip">📄 {{ selectedFileName }}</span>
+      </div>
+    </div>
+
+    <div class="result-card success-card" *ngIf="viewState === 'success'">
+      <div class="result-icon success-icon" [class.animate]="showSuccessAnimation">
+        <svg viewBox="0 0 52 52" class="check-svg" aria-hidden="true">
+          <circle class="check-circle" cx="26" cy="26" r="24"></circle>
+          <path class="check-path" d="M14 27l8 8 16-18"></path>
+        </svg>
+      </div>
+
+      <div class="result-content">
+        <h3>Import completed successfully</h3>
+        <p>{{ successMsg }}</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">File type</span>
+            <strong class="stat-value">{{ importedFileType }}</strong>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label">Imported parts</span>
+            <strong class="stat-value">{{ importedParts }}</strong>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label">Imported metals</span>
+            <strong class="stat-value">{{ importedMetals }}</strong>
+          </div>
+        </div>
+
+        <div class="auto-reset-note">Resetting automatically in 10 seconds...</div>
+
+        <button class="primary-btn alt-btn" (click)="startNewImport()">Import another file</button>
+      </div>
+    </div>
+
+    <div class="result-card error-card" *ngIf="viewState === 'error'">
+      <div class="result-icon error-icon">!</div>
+
+      <div class="result-content">
+        <h3>Import failed</h3>
+        <p>{{ errorMsg }}</p>
+
+        <button class="secondary-btn alt-btn" (click)="startNewImport()">Try again</button>
+      </div>
+    </div>
+
+    <div class="import-actions" *ngIf="viewState !== 'success'">
+      <button class="primary-btn" (click)="uploadFile()" [disabled]="loading || !selectedFile">
+        {{ loading ? 'Uploading...' : 'Upload File' }}
+      </button>
+
+      <button class="secondary-btn" (click)="cancelUpload()" [disabled]="loading">Cancel</button>
+    </div>
+  </div>
+</div>
