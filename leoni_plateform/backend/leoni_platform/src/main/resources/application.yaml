@@ -1,0 +1,71 @@
+server:
+  port: 8200
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/leoni_platform
+    username: postgres
+    password: ${DB_PASSWORD:Mehdi12345@}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 1000
+        order_inserts: true
+        order_updates: true
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:your-email@gmail.com}
+    password: ${MAIL_PASSWORD:your-google-app-password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+logging:
+  level:
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
+    org.hibernate.type.descriptor.sql.BasicBinder: OFF
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:leoni-platform-dev-super-secret-key-123456789-xyz}
+    expiration-minutes: 60
+
+  mail:
+    from-address: ${MAIL_FROM_ADDRESS:${MAIL_USERNAME:your-email@gmail.com}}
+    from-name: ${MAIL_FROM_NAME:LEONI Platform}
+
+metals:
+  auto-import:
+    folder: C:/leoni/auto-import/metals
+    enabled: true
+
+sustainability:
+  auto-import:
+    folder: C:/leoni/auto-import/sustainability
+    enabled: true
+
+ai:
+  url: http://localhost:9000/predict
